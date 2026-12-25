@@ -172,7 +172,6 @@
     #appError { color: #ff7b7b; font-size: 13px; margin-top: 8px; font-weight: 500; }
     .hidden { display: none !important; }
 
-    /* Üst Durum Kartı */
     .status-top {
       display: flex;
       align-items: center;
@@ -210,7 +209,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* Hızlı Ayarlar */
     .toggles-row {
       display: flex;
       gap: 8px;
@@ -241,7 +239,6 @@
       color: var(--cyan);
     }
 
-    /* Maç Bulundu Kartı */
     #readyBox {
       border-color: var(--cyan);
       box-shadow: 0 0 30px rgba(10, 200, 185, 0.28);
@@ -252,7 +249,6 @@
       to { box-shadow: 0 0 34px rgba(10, 200, 185, 0.5); }
     }
 
-    /* Lobi & Arkadaş Davet */
     .queue-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -314,7 +310,6 @@
       color: #021218;
     }
 
-    /* Canlı Seçim Ekranı */
     .cs-header {
       display: flex;
       justify-content: space-between;
@@ -383,7 +378,6 @@
       opacity: 0.8;
     }
 
-    /* Kostüm Seçici */
     .skin-section {
       background: var(--surface);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -426,7 +420,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Şampiyon Seçimi Sohbeti */
     .chat-box {
       background: var(--surface);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -462,7 +455,6 @@
     .chat-input-row input { margin-bottom: 0; padding: 10px 12px; font-size: 13px; flex: 1; }
     .chat-input-row button { width: auto; margin: 0; padding: 10px 14px; font-size: 12px; }
 
-    /* ARAM Yedek Kulübesi */
     .aram-box {
       background: rgba(10, 200, 185, 0.06);
       border: 1px solid rgba(10, 200, 185, 0.45);
@@ -500,7 +492,6 @@
       max-width: 100%;
     }
 
-    /* Rün ve Sihirdar Büyüleri Paneli */
     .loadout-bar {
       display: flex;
       align-items: center;
@@ -571,7 +562,6 @@
     .spell-opt img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(200, 170, 110, 0.4); }
     .spell-opt span { font-size: 10px; margin-top: 3px; color: var(--gold-light); }
 
-    /* Rün Düzenleyici */
     .rune-editor {
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -651,7 +641,6 @@
       border-color: var(--cyan);
     }
 
-    /* Şampiyon Izgarası */
     #champList {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1441,10 +1430,10 @@
         if (!isConnected) {
           btn.disabled = false;
           errBox.style.color = "#ff7b7b";
-          errBox.innerText = "Sunucu cevap vermedi. Bilgisayarda relay_server.py açık mı?";
+          errBox.innerText = "Sunucu cevap vermedi. Tekrar dene.";
           try { ws.close(); } catch (e) {}
         }
-      }, 5000);
+      }, 6000);
 
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
@@ -1490,7 +1479,7 @@
         clearTimeout(connectTimer);
         btn.disabled = false;
         errBox.style.color = "#ff7b7b";
-        errBox.innerText = "Sunucuya bağlanılamadı. Aynı Wi-Fi ağında olduğundan emin ol.";
+        errBox.innerText = "Sunucuya bağlanılamadı.";
       };
 
       ws.onclose = () => {
@@ -1675,6 +1664,15 @@
         }));
       }
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = (params.get("code") || "").replace(/\D/g, "");
+      if (urlCode.length === 6) {
+        document.getElementById("codeInput").value = urlCode;
+        connect();
+      }
+    });
   </script>
 </body>
 </html>
