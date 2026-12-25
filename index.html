@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>LoL Away</title>
+  <style>
+    :root {
+      --bg-deep: #050a14;
+      --card-bg: rgba(12, 22, 42, 0.78);
+      --surface: rgba(4, 11, 22, 0.85);
+      --border: rgba(200, 170, 110, 0.28);
+      --border-strong: rgba(200, 170, 110, 0.55);
+      --gold: #c8aa6e;
+      --gold-light: #f0e6d2;
+      --cyan: #0ac8b9;
+      --cyan-glow: rgba(10, 200, 185, 0.35);
+      --danger: #e04848;
+      --muted: #8b95a5;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(10, 200, 185, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(200, 170, 110, 0.12), transparent 45%);
+      background-attachment: fixed;
+      color: var(--gold-light);
+      margin: 0;
+      padding: 14px 12px 32px;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(200, 170, 110, 0.3); border-radius: 10px; }
+
+    .app-header {
+      max-width: 460px;
+      margin: 4px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #c8aa6e, #785a28);
+      color: #050a14;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(200, 170, 110, 0.3);
+    }
+    h2 {
+      color: var(--gold-light);
+      letter-spacing: 0.8px;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+    }
+    h2 span { color: var(--cyan); }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      max-width: 460px;
+      margin: 12px auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-title {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(200, 170, 110, 0.25);
+      background: var(--surface);
+      color: var(--gold-light);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(10, 200, 185, 0.15);
+    }
+    input#codeInput {
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 8px;
+      padding: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s, box-shadow 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .primary {
+      background: linear-gradient(135deg, #0ac8b9, #0596aa);
+      color: #021218;
+      box-shadow: 0 4px 16px var(--cyan-glow);
+    }
+    .danger {
+      background: linear-gradient(135deg, #e04848, #a82424);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(224, 72, 72, 0.28);
+    }
+    .gold {
+      background: linear-gradient(135deg, #d8bc82, #a88644);
+      color: #080d14;
+      box-shadow: 0 4px 14px rgba(200, 170, 110, 0.25);
+    }
+    .secondary {
+      background: rgba(30, 58, 95, 0.6);
+      color: var(--gold-light);
+      border: 1px solid rgba(10, 200, 185, 0.45);
+    }
+
+    .timer {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin: 8px 0 4px;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px var(--cyan-glow);
+    }
+    .subtext { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    #appError { color: #ff7b7b; font-size: 13px; margin-top: 8px; font-weight: 500; }
+    .hidden { display: none !important; }
+
+    /* Üst Durum Kartı */
+    .status-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid rgba(10, 200, 185, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .turn-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    /* Hızlı Ayarlar */
+    .toggles-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .toggle-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .toggle-pill.on {
+      border-color: rgba(10, 200, 185, 0.6);
+      background: rgba(10, 200, 185, 0.12);
+      color: var(--cyan);
+    }
+
+    /* Maç Bulundu Kartı */
+    #readyBox {
+      border-color: var(--cyan);
+      box-shadow: 0 0 30px rgba(10, 200, 185, 0.28);
+      animation: readyGlow 1.5s infinite alternate;
+    }
+    @keyframes readyGlow {
+      from { box-shadow: 0 0 18px rgba(10, 200, 185, 0.2); }
+      to { box-shadow: 0 0 34px rgba(10, 200, 185, 0.5); }
+    }
+
+    /* Lobi & Arkadaş Davet */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .queue-btn {
+      padding: 14px 10px;
+      margin: 0;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--gold-light);
+      border: 1px solid rgba(200, 170, 110, 0.28);
+      border-radius: 12px;
+    }
+    .queue-btn:active {
+      border-color: var(--cyan);
+      background: rgba(10, 200, 185, 0.12);
+    }
+    .roles-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .roles-row select { margin-bottom: 0; font-size: 13px; padding: 10px; }
+
+    .friends-panel {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      text-align: left;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .friend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+    .friend-row:last-child { border-bottom: none; }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+    .dot-chat { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+    .dot-away { background: var(--gold); }
+    .dot-dnd { background: #4a90e2; }
+    .invite-btn {
+      width: auto;
+      padding: 6px 12px;
+      margin: 0;
+      font-size: 11px;
+      border-radius: 8px;
+      background: var(--cyan);
+      color: #021218;
+    }
+
+    /* Canlı Seçim Ekranı */
+    .cs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cs-timer {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cyan);
+      background: rgba(10, 200, 185, 0.12);
+      border: 1px solid rgba(10, 200, 185, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .teams-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .team-col { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .team-title { font-size: 11px; letter-spacing: 0.8px; margin-bottom: 2px; font-weight: 700; }
+    .player-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .player-slot.me {
+      border-color: var(--cyan);
+      background: rgba(10, 200, 185, 0.12);
+      box-shadow: 0 0 12px rgba(10, 200, 185, 0.15);
+    }
+    .player-slot img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #111f38;
+    }
+    .player-slot.hovering img { opacity: 0.5; border-style: dashed; }
+    .bans-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .ban-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--danger);
+      opacity: 0.8;
+    }
+
+    /* Kostüm Seçici */
+    .skin-section {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .skin-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 8px;
+      padding-bottom: 4px;
+      scroll-snap-type: x mandatory;
+    }
+    .skin-card {
+      flex: 0 0 118px;
+      scroll-snap-align: start;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      background: #0a1428;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .skin-card.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(10, 200, 185, 0.45);
+    }
+    .skin-card img { width: 100%; height: 66px; object-fit: cover; display: block; }
+    .skin-card span {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 5px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Şampiyon Seçimi Sohbeti */
+    .chat-box {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .chat-messages {
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .chat-line {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 5px 8px;
+      border-radius: 8px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .chat-line.system {
+      background: transparent;
+      color: var(--muted);
+      font-style: italic;
+      padding: 2px 4px;
+    }
+    .chat-sender { color: var(--gold); font-weight: 700; margin-right: 5px; }
+    .chat-input-row { display: flex; gap: 6px; }
+    .chat-input-row input { margin-bottom: 0; padding: 10px 12px; font-size: 13px; flex: 1; }
+    .chat-input-row button { width: auto; margin: 0; padding: 10px 14px; font-size: 12px; }
+
+    /* ARAM Yedek Kulübesi */
+    .aram-box {
+      background: rgba(10, 200, 185, 0.06);
+      border: 1px solid rgba(10, 200, 185, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .bench-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .bench-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      width: 58px;
+    }
+    .bench-item img {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+    }
+    .bench-item span {
+      font-size: 10px;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Rün ve Sihirdar Büyüleri Paneli */
+    .loadout-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    .spells-box { display: flex; gap: 6px; }
+    .spell-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      cursor: pointer;
+      background: #0a1428;
+    }
+    .spell-btn.active { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    .spell-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .spell-key {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: rgba(5, 10, 20, 0.9);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-top-left-radius: 4px;
+    }
+    .rune-wrap { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; }
+    .rune-wrap select { margin-bottom: 0; padding: 9px 10px; font-size: 13px; flex: 1; min-width: 0; }
+    .edit-rune-btn {
+      width: auto;
+      padding: 9px 11px;
+      margin: 0;
+      font-size: 11px;
+      border-radius: 10px;
+      background: rgba(10, 200, 185, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(10, 200, 185, 0.45);
+      white-space: nowrap;
+    }
+
+    .spell-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    .spell-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 5px 2px;
+      border-radius: 8px;
+    }
+    .spell-opt:active { background: rgba(10, 200, 185, 0.15); }
+    .spell-opt img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(200, 170, 110, 0.4); }
+    .spell-opt span { font-size: 10px; margin-top: 3px; color: var(--gold-light); }
+
+    /* Rün Düzenleyici */
+    .rune-editor {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .rune-section-title {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin: 10px 0 6px;
+      text-align: center;
+    }
+    .tree-row, .perk-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tree-icon {
+      width: 38px;
+      height: 38px;
+      padding: 5px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      background: #0a1428;
+      cursor: pointer;
+      opacity: 0.4;
+      transition: all 0.15s;
+    }
+    .tree-icon.selected {
+      border-color: var(--gold);
+      opacity: 1;
+      box-shadow: 0 0 10px rgba(200, 170, 110, 0.6);
+    }
+    .perk-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      background: #0a1428;
+      cursor: pointer;
+      opacity: 0.35;
+      object-fit: cover;
+      transition: all 0.15s;
+    }
+    .perk-icon.keystone { width: 46px; height: 46px; }
+    .perk-icon.selected {
+      border-color: var(--cyan);
+      opacity: 1;
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .shard-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .shard-btn {
+      padding: 8px 4px;
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      background: #0a1428;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+    }
+    .shard-btn.selected {
+      background: rgba(10, 200, 185, 0.14);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Şampiyon Izgarası */
+    #champList {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+    .champ-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .champ-card.selected {
+      background: rgba(10, 200, 185, 0.16);
+      border-color: var(--cyan);
+    }
+    .champ-card img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0a1428;
+    }
+    .champ-card span {
+      font-size: 11px;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .btn-row { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app-header">
+    <div class="brand-badge">LA</div>
+    <h2>LoL <span>Away</span></h2>
+  </div>
+
+  <!-- 1. Eşleştirme Ekranı -->
+  <div class="card" id="loginBox">
+    <div class="card-title">Bilgisayar Eşleştirme</div>
+    <p class="subtext">Masaüstündeki 6 haneli oda kodunu gir:</p>
+    <input type="text" id="codeInput" maxlength="6" placeholder="000000" inputmode="numeric" onkeydown="if(event.key==='Enter') connect()" />
+    <button id="connectBtn" class="primary" onclick="connect()">BAĞLAN</button>
+    <div id="loginError" style="color:#ff7b7b; font-size:13px; margin-top:8px;"></div>
+  </div>
+
+  <!-- 2. Bağlı Durum Ekranı -->
+  <div id="appBox" class="hidden">
+    <div class="card">
+      <div class="status-top">
+        <div class="phase-pill">
+          <span class="pulse-dot"></span>
+          <span id="phase">Bağlandı</span>
+        </div>
+        <div id="turnInfo" class="turn-badge"></div>
+      </div>
+      <div id="appError"></div>
+
+      <div class="toggles-row">
+        <div id="autoAcceptBtn" class="toggle-pill" onclick="toggleAutoAccept()">⚡ Oto-Kabul: KAPALI</div>
+        <div id="soundBtn" class="toggle-pill on" onclick="toggleSound()">🔔 Sesli Uyarı: AÇIK</div>
+      </div>
+    </div>
+
+    <!-- Lobi Kurma Ekranı -->
+    <div class="card hidden" id="createLobbyBox">
+      <div class="card-title">Lobi Oluştur</div>
+      <div class="subtext">Başlatmak istediğin oyun modunu seç:</div>
+      <div id="queueGrid" class="queue-grid"></div>
+    </div>
+
+    <!-- Lobi Ekranı -->
+    <div class="card hidden" id="lobbyBox">
+      <div class="card-title">Lobide</div>
+      <div id="lobbyMeta" class="subtext"></div>
+
+      <div id="roleSelector" class="roles-row hidden">
+        <select id="firstRole" onchange="updateRoles()">
+          <option value="TOP">1. Üst (Top)</option>
+          <option value="JUNGLE">1. Orman (Jungle)</option>
+          <option value="MIDDLE">1. Orta (Mid)</option>
+          <option value="BOTTOM">1. Alt (ADC)</option>
+          <option value="UTILITY">1. Destek (Sup)</option>
+          <option value="FILL">1. Doldur (Fill)</option>
+        </select>
+        <select id="secondRole" onchange="updateRoles()">
+          <option value="TOP">2. Üst (Top)</option>
+          <option value="JUNGLE">2. Orman (Jungle)</option>
+          <option value="MIDDLE">2. Orta (Mid)</option>
+          <option value="BOTTOM">2. Alt (ADC)</option>
+          <option value="UTILITY">2. Destek (Sup)</option>
+          <option value="FILL">2. Doldur (Fill)</option>
+        </select>
+      </div>
+
+      <button id="startQueueBtn" class="primary" onclick="sendAction('start_queue')">MAÇ BUL</button>
+      <div class="btn-row">
+        <button class="secondary" onclick="toggleFriendsPanel()" style="padding:10px; font-size:12px;">👥 ARKADAŞ DAVET</button>
+        <button class="danger" onclick="sendAction('leave_lobby')" style="padding:10px; font-size:12px;">LOBİDEN ÇIK</button>
+      </div>
+
+      <div id="friendsPanel" class="friends-panel hidden">
+        <div class="subtext" style="margin:0 0 6px;">Çevrimiçi Arkadaşlar:</div>
+        <div id="friendsList">Yükleniyor...</div>
+      </div>
+
+      <div id="lobbyWarn" class="subtext" style="color:#ff7b7b; margin-top:8px;"></div>
+    </div>
+
+    <!-- Sıra Bekleme Ekranı -->
+    <div class="card hidden" id="queueBox">
+      <div class="card-title">Maç Aranıyor</div>
+      <div id="queueTimer" class="timer">00:00</div>
+      <div id="queueEst" class="subtext"></div>
+      <button class="danger" onclick="sendAction('cancel_queue')">SIRADAN ÇIK</button>
+    </div>
+
+    <!-- Maç Bulundu Ekranı -->
+    <div class="card hidden" id="readyBox">
+      <div class="card-title" style="color:var(--cyan); font-size:15px;">Maç Bulundu!</div>
+      <div class="subtext">Hazır olduğunu onayla</div>
+      <button class="primary" onclick="sendAction('accept')" style="padding:16px; font-size:16px;">KABUL ET</button>
+      <button class="danger" onclick="sendAction('decline')">REDDET</button>
+    </div>
+
+    <!-- Şampiyon Seçim Ekranı -->
+    <div class="card hidden" id="champBox">
+      <div class="cs-header">
+        <span class="card-title" style="margin:0;">Şampiyon Seçimi</span>
+        <span id="csTimer" class="cs-timer">--</span>
+      </div>
+
+      <div id="bansBar" class="bans-bar"></div>
+
+      <div class="teams-row">
+        <div class="team-col">
+          <div class="team-title" style="color:var(--cyan);">BİZİM TAKIM</div>
+          <div id="myTeamList"></div>
+        </div>
+        <div class="team-col">
+          <div class="team-title" style="color:#ff7b7b;">RAKİP</div>
+          <div id="theirTeamList"></div>
+        </div>
+      </div>
+
+      <!-- ARAM / ARAM Şamata Yedek Kulübesi & Zar -->
+      <div id="aramBox" class="aram-box hidden">
+        <div style="font-size:11px; color:var(--cyan); font-weight:700; letter-spacing:0.6px;">YEDEK KULÜBESİ (TAKAS İÇİN DOKUN)</div>
+        <div id="benchList" class="bench-list"></div>
+        <button id="rerollBtn" class="gold" onclick="sendAction('reroll')">🎲 ZAR AT</button>
+      </div>
+
+      <!-- Sihirdar Büyüleri & Rünler -->
+      <div class="loadout-bar">
+        <div class="spells-box">
+          <div id="spell1Btn" class="spell-btn" onclick="toggleSpellPicker(1)">
+            <img id="spell1Img" src="" alt="D" />
+            <span class="spell-key">D</span>
+          </div>
+          <div id="spell2Btn" class="spell-btn" onclick="toggleSpellPicker(2)">
+            <img id="spell2Img" src="" alt="F" />
+            <span class="spell-key">F</span>
+          </div>
+        </div>
+        <div class="rune-wrap">
+          <select id="runeSelect" onchange="changeRune(this.value)">
+            <option value="">Rünler yükleniyor...</option>
+          </select>
+          <button class="edit-rune-btn" onclick="toggleRuneEditor()">DÜZENLE</button>
+        </div>
+      </div>
+
+      <div id="spellPicker" class="spell-picker hidden"></div>
+
+      <!-- Rün Düzenleyici Paneli -->
+      <div id="runeEditor" class="rune-editor hidden">
+        <input type="text" id="runeNameInput" placeholder="Rün Sayfası Adı" style="text-align:left; letter-spacing:normal; padding:10px; font-size:13px;" />
+
+        <div class="rune-section-title">Ana Ağaç</div>
+        <div id="primaryTreeRow" class="tree-row"></div>
+        <div id="primaryPerksBox"></div>
+
+        <div class="rune-section-title">İkincil Ağaç (2 Rün Seç)</div>
+        <div id="subTreeRow" class="tree-row"></div>
+        <div id="subPerksBox"></div>
+
+        <div class="rune-section-title">Nitelik Parçaları</div>
+        <div id="shardsBox"></div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="danger" onclick="toggleRuneEditor()">KAPAT</button>
+          <button class="primary" onclick="saveRunePage()">KAYDET VE UYGULA</button>
+        </div>
+      </div>
+
+      <!-- Kostüm Seçici -->
+      <div id="skinSection" class="skin-section hidden">
+        <div style="font-size:11px; color:var(--gold); font-weight:700; letter-spacing:0.6px;">KOSTÜM SEÇ</div>
+        <div id="skinStrip" class="skin-strip"></div>
+      </div>
+
+      <!-- Normal Şampiyon Seçim Alanı -->
+      <div id="normalPickArea">
+        <input type="text" id="search" placeholder="Şampiyon ara..." style="letter-spacing:normal; text-align:left;" oninput="renderChamps()" />
+        <div id="champList"></div>
+        <div class="btn-row">
+          <button class="gold" onclick="sendChamp(false)">İŞARETLE</button>
+          <button class="primary" onclick="sendChamp(true)">KİLİTLE / BANLA</button>
+        </div>
+      </div>
+
+      <!-- Şampiyon Seçimi Sohbeti -->
+      <div class="chat-box">
+        <div style="font-size:11px; color:var(--gold); font-weight:700; letter-spacing:0.6px; margin-bottom:6px;">TAKIM SOHBETİ</div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="primary" onclick="sendChat()">GÖNDER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const RELAY_WS = `${protocol}//${location.host}/ws/phone/`;
+    const CDRAGON_BASE = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/";
+
+    const SPELLS = [
+      { id: 4,  name: "Sıçra",    key: "SummonerFlash" },
+      { id: 14, name: "Tutuştur", key: "SummonerDot" },
+      { id: 12, name: "Işınlan",  key: "SummonerTeleport" },
+      { id: 11, name: "Çarp",     key: "SummonerSmite" },
+      { id: 7,  name: "Şifa",     key: "SummonerHeal" },
+      { id: 3,  name: "Bitkinlik",key: "SummonerExhaust" },
+      { id: 21, name: "Bariyer",  key: "SummonerBarrier" },
+      { id: 6,  name: "Hayalet",  key: "SummonerHaste" },
+      { id: 1,  name: "Arındır",  key: "SummonerBoost" },
+      { id: 32, name: "Kartopu",  key: "SummonerSnowball" }
+    ];
+
+    const SHARD_ROWS = [
+      [{ id: 5008, name: "+9 Değişken" }, { id: 5005, name: "+10% Saldırı H." }, { id: 5007, name: "+8 Yetenek H." }],
+      [{ id: 5008, name: "+9 Değişken" }, { id: 5010, name: "+2% Hareket H." },  { id: 5001, name: "10-180 Can" }],
+      [{ id: 5011, name: "+65 Can" },     { id: 5013, name: "+10% Sıvışma" },    { id: 5001, name: "10-180 Can" }]
+    ];
+
+    let ddVersion = "14.24.1";
+    let ddImgMap = {};
+    let ddIdMap = {};
+    let runeTrees = [];
+    let runePages = [];
+    let availableQueues = [];
+
+    let editState = {
+      pageId: null,
+      isEditable: false,
+      name: "Mobil Rün",
+      primaryStyleId: 8000,
+      subStyleId: 8100,
+      primaryPerks: [0, 0, 0, 0],
+      subPerks: [0, 0],
+      shards: [5008, 5008, 5011]
+    };
+
+    let ws = null;
+    let isConnected = false;
+    let connectTimer = null;
+    let champions = [];
+    let champMap = {};
+    let selectedId = null;
+    let lastPhase = "";
+    let lastTurnId = null;
+    let lastChatKey = "";
+    let lastSkinKey = "";
+
+    let autoAccept = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    let currentSpells = { spell1Id: 4, spell2Id: 14 };
+    let editingSpellSlot = null;
+
+    let csTimeLeft = 0;
+    let csIsInfinite = false;
+    let lastServerTime = -1;
+    let lastCsPhase = "";
+
+    function showNotice(msg, isSuccess = false) {
+      const el = document.getElementById("appError");
+      el.style.color = isSuccess ? "#0ac8b9" : "#ff7b7b";
+      el.innerText = msg;
+      if (isSuccess) {
+        setTimeout(() => {
+          if (el.innerText === msg) el.innerText = "";
+        }, 3000);
+      }
+    }
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playAlertSound(kind) {
+      if (!soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const notes = kind === "match" ? [523.25, 659.25, 783.99] : [587.33, 880.0];
+
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.25, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.26);
+      });
+    }
+
+    function updateToggleUI() {
+      const aa = document.getElementById("autoAcceptBtn");
+      aa.classList.toggle("on", autoAccept);
+      aa.innerText = `⚡ Oto-Kabul: ${autoAccept ? "AÇIK" : "KAPALI"}`;
+
+      const sb = document.getElementById("soundBtn");
+      sb.classList.toggle("on", soundEnabled);
+      sb.innerText = `🔔 Sesli Uyarı: ${soundEnabled ? "AÇIK" : "KAPALI"}`;
+    }
+
+    function toggleAutoAccept() {
+      unlockAudio();
+      autoAccept = !autoAccept;
+      updateToggleUI();
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action: "set_auto_accept", enabled: autoAccept }));
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      updateToggleUI();
+      if (soundEnabled) playAlertSound("turn");
+    }
+
+    function toggleFriendsPanel() {
+      const panel = document.getElementById("friendsPanel");
+      const opening = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !opening);
+      if (opening && ws && ws.readyState === 1) {
+        document.getElementById("friendsList").innerText = "Yükleniyor...";
+        ws.send(JSON.stringify({ action: "get_friends" }));
+      }
+    }
+
+    function renderFriends(list) {
+      const el = document.getElementById("friendsList");
+      if (!list || !list.length) {
+        el.innerHTML = `<div class="subtext" style="margin:6px 0;">Çevrimiçi arkadaş bulunamadı.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(f => `
+        <div class="friend-row">
+          <div>
+            <span class="status-dot dot-${f.availability}"></span>
+            <span>${f.name}</span>
+          </div>
+          <button class="invite-btn" onclick="inviteFriend(${f.summonerId})">Davet Et</button>
+        </div>
+      `).join("");
+    }
+
+    function inviteFriend(summonerId) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action: "invite_friend", summoner_id: summonerId }));
+    }
+
+    function skinSplash(champId, skinId) {
+      const key = ddIdMap[champId];
+      const num = skinId % 1000;
+      if (key) {
+        return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${key}_${num}.jpg`;
+      }
+      return champIcon(champId);
+    }
+
+    function renderSkins(skins, activeSkinId) {
+      const sec = document.getElementById("skinSection");
+      if (!skins || skins.length <= 1) {
+        sec.classList.add("hidden");
+        return;
+      }
+      sec.classList.remove("hidden");
+      const key = `${activeSkinId}|${skins.map(s => s.id).join(",")}`;
+      if (key === lastSkinKey) return;
+      lastSkinKey = key;
+
+      document.getElementById("skinStrip").innerHTML = skins.map(s => `
+        <div class="skin-card ${s.id === activeSkinId ? "selected" : ""}" onclick="selectSkin(${s.id})">
+          <img src="${skinSplash(s.championId, s.id)}" onerror="this.onerror=null;this.src='${champIcon(s.championId)}';" alt="" />
+          <span>${s.name}</span>
+        </div>
+      `).join("");
+    }
+
+    function selectSkin(skinId) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action: "set_skin", skin_id: skinId }));
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderChat(messages) {
+      const list = messages || [];
+      const key = list.map(m => m.id + m.body).join("|");
+      if (key === lastChatKey) return;
+      lastChatKey = key;
+
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = list.length
+        ? list.map(m => {
+            if (m.type === "system") {
+              return `<div class="chat-line system">${escapeHtml(m.body)}</div>`;
+            }
+            return `<div class="chat-line"><span class="chat-sender">${escapeHtml(m.sender)}:</span>${escapeHtml(m.body)}</div>`;
+          }).join("")
+        : `<div class="subtext" style="margin:4px 0;">Henüz mesaj yok.</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text || !ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({ action: "send_chat", message: text }));
+      inp.value = "";
+    }
+
+    function renderQueues(list) {
+      availableQueues = list || [];
+      const grid = document.getElementById("queueGrid");
+      grid.innerHTML = availableQueues.map(q => `
+        <button class="queue-btn" onclick="createLobby(${q.id})">${q.name}</button>
+      `).join("");
+    }
+
+    function createLobby(queueId) {
+      document.getElementById("appError").innerText = "";
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action: "create_lobby", queue_id: queueId }));
+    }
+
+    function updateRoles() {
+      const first = document.getElementById("firstRole").value;
+      const second = document.getElementById("secondRole").value;
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action: "set_roles", first, second }));
+    }
+
+    function benchSwap(champId) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action: "bench_swap", champion_id: champId }));
+    }
+
+    async function loadLatestDataDragon() {
+      try {
+        const verRes = await fetch("https://ddragon.leagueoflegends.com/api/versions.json");
+        const versions = await verRes.json();
+        if (!versions || !versions.length) return;
+        ddVersion = versions[0];
+
+        const [champRes, runeRes] = await Promise.all([
+          fetch(`https://ddragon.leagueoflegends.com/cdn/${ddVersion}/data/tr_TR/champion.json`),
+          fetch(`https://ddragon.leagueoflegends.com/cdn/${ddVersion}/data/tr_TR/runesReforged.json`)
+        ]);
+
+        const champData = await champRes.json();
+        const imgMap = {};
+        const idMap = {};
+        Object.values(champData.data || {}).forEach(c => {
+          imgMap[Number(c.key)] = c.image.full;
+          idMap[Number(c.key)] = c.id;
+        });
+        ddImgMap = imgMap;
+        ddIdMap = idMap;
+        runeTrees = await runeRes.json();
+
+        renderSpellPicker();
+        updateSpellIcons();
+        if (champions.length > 0) renderChamps();
+      } catch (e) {
+        console.error("Data Dragon yüklenemedi:", e);
+      }
+    }
+    loadLatestDataDragon();
+
+    setInterval(() => {
+      if (lastPhase === "ChampSelect") {
+        const el = document.getElementById("csTimer");
+        if (csIsInfinite) {
+          el.innerText = "∞";
+        } else if (csTimeLeft > 0) {
+          el.innerText = `${csTimeLeft} sn`;
+          csTimeLeft = Math.max(0, csTimeLeft - 1);
+        } else {
+          el.innerText = "0 sn";
+        }
+      }
+    }, 1000);
+
+    function spellIcon(id) {
+      const sp = SPELLS.find(s => s.id === id) || SPELLS[0];
+      return `https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/spell/${sp.key}.png`;
+    }
+
+    function updateSpellIcons() {
+      document.getElementById("spell1Img").src = spellIcon(currentSpells.spell1Id);
+      document.getElementById("spell2Img").src = spellIcon(currentSpells.spell2Id);
+    }
+
+    function renderSpellPicker() {
+      const box = document.getElementById("spellPicker");
+      box.innerHTML = SPELLS.map(s => `
+        <div class="spell-opt" onclick="pickSpell(${s.id})">
+          <img src="${spellIcon(s.id)}" alt="${s.name}" />
+          <span>${s.name}</span>
+        </div>
+      `).join("");
+    }
+
+    function toggleSpellPicker(slot) {
+      const picker = document.getElementById("spellPicker");
+      if (editingSpellSlot === slot) {
+        editingSpellSlot = null;
+        picker.classList.add("hidden");
+      } else {
+        editingSpellSlot = slot;
+        picker.classList.remove("hidden");
+      }
+      document.getElementById("spell1Btn").classList.toggle("active", editingSpellSlot === 1);
+      document.getElementById("spell2Btn").classList.toggle("active", editingSpellSlot === 2);
+    }
+
+    function pickSpell(newId) {
+      if (!editingSpellSlot || !ws || ws.readyState !== 1) return;
+      let s1 = currentSpells.spell1Id;
+      let s2 = currentSpells.spell2Id;
+
+      if (editingSpellSlot === 1) {
+        if (s2 === newId) s2 = s1;
+        s1 = newId;
+      } else {
+        if (s1 === newId) s1 = s2;
+        s2 = newId;
+      }
+
+      currentSpells = { spell1Id: s1, spell2Id: s2 };
+      updateSpellIcons();
+      ws.send(JSON.stringify({ action: "set_spells", spell1Id: s1, spell2Id: s2 }));
+      toggleSpellPicker(editingSpellSlot);
+    }
+
+    function renderRunes(pages) {
+      runePages = pages || [];
+      const sel = document.getElementById("runeSelect");
+      if (!runePages.length) {
+        sel.innerHTML = `<option value="">Rün bulunamadı</option>`;
+        return;
+      }
+      sel.innerHTML = runePages.map(p =>
+        `<option value="${p.id}" ${p.current ? "selected" : ""}>${p.name}${p.isEditable ? "" : " (Hazır)"}</option>`
+      ).join("");
+    }
+
+    function changeRune(pageId) {
+      if (!pageId || !ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({ action: "set_rune", page_id: Number(pageId) }));
+    }
+
+    function toggleRuneEditor() {
+      const box = document.getElementById("runeEditor");
+      const opening = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !opening);
+
+      if (opening) {
+        const selectedIdVal = Number(document.getElementById("runeSelect").value);
+        const page = runePages.find(p => p.id === selectedIdVal) || runePages.find(p => p.current);
+        if (page) {
+          const perks = page.selectedPerkIds || [];
+          editState = {
+            pageId: page.id,
+            isEditable: !!page.isEditable,
+            name: page.isEditable ? page.name : "Mobil Rün",
+            primaryStyleId: page.primaryStyleId || 8000,
+            subStyleId: page.subStyleId || 8100,
+            primaryPerks: [perks[0] || 0, perks[1] || 0, perks[2] || 0, perks[3] || 0],
+            subPerks: [perks[4] || 0, perks[5] || 0],
+            shards: [perks[6] || 5008, perks[7] || 5008, perks[8] || 5011]
+          };
+        }
+        document.getElementById("runeNameInput").value = editState.name;
+        renderRuneEditor();
+      }
+    }
+
+    function renderRuneEditor() {
+      if (!runeTrees.length) return;
+      const imgBase = "https://ddragon.leagueoflegends.com/cdn/img/";
+
+      document.getElementById("primaryTreeRow").innerHTML = runeTrees.map(t => `
+        <img class="tree-icon ${t.id === editState.primaryStyleId ? "selected" : ""}"
+             src="${imgBase}${t.icon}" title="${t.name}" onclick="selectPrimaryTree(${t.id})" />
+      `).join("");
+
+      const pTree = runeTrees.find(t => t.id === editState.primaryStyleId) || runeTrees[0];
+      document.getElementById("primaryPerksBox").innerHTML = pTree.slots.map((slot, rowIdx) => `
+        <div class="perk-row">
+          ${slot.runes.map(r => `
+            <img class="perk-icon ${rowIdx === 0 ? "keystone" : ""} ${editState.primaryPerks[rowIdx] === r.id ? "selected" : ""}"
+                 src="${imgBase}${r.icon}" title="${r.name}" onclick="selectPrimaryPerk(${rowIdx}, ${r.id})" />
+          `).join("")}
+        </div>
+      `).join("");
+
+      const subTrees = runeTrees.filter(t => t.id !== editState.primaryStyleId);
+      if (editState.subStyleId === editState.primaryStyleId) {
+        editState.subStyleId = subTrees[0].id;
+        editState.subPerks = [0, 0];
+      }
+      document.getElementById("subTreeRow").innerHTML = subTrees.map(t => `
+        <img class="tree-icon ${t.id === editState.subStyleId ? "selected" : ""}"
+             src="${imgBase}${t.icon}" title="${t.name}" onclick="selectSubTree(${t.id})" />
+      `).join("");
+
+      const sTree = subTrees.find(t => t.id === editState.subStyleId) || subTrees[0];
+      document.getElementById("subPerksBox").innerHTML = sTree.slots.slice(1).map((slot, idx) => `
+        <div class="perk-row">
+          ${slot.runes.map(r => `
+            <img class="perk-icon ${editState.subPerks.includes(r.id) ? "selected" : ""}"
+                 src="${imgBase}${r.icon}" title="${r.name}" onclick="selectSubPerk(${idx}, ${r.id})" />
+          `).join("")}
+        </div>
+      `).join("");
+
+      document.getElementById("shardsBox").innerHTML = SHARD_ROWS.map((row, rowIdx) => `
+        <div class="shard-row">
+          ${row.map(sh => `
+            <button type="button" class="shard-btn ${editState.shards[rowIdx] === sh.id ? "selected" : ""}"
+                    onclick="selectShard(${rowIdx}, ${sh.id})">${sh.name}</button>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function selectPrimaryTree(treeId) {
+      if (editState.primaryStyleId === treeId) return;
+      editState.primaryStyleId = treeId;
+      const t = runeTrees.find(x => x.id === treeId);
+      editState.primaryPerks = t ? t.slots.map(s => s.runes[0].id) : [0, 0, 0, 0];
+      renderRuneEditor();
+    }
+
+    function selectPrimaryPerk(rowIdx, perkId) {
+      editState.primaryPerks[rowIdx] = perkId;
+      renderRuneEditor();
+    }
+
+    function selectSubTree(treeId) {
+      if (editState.subStyleId === treeId) return;
+      editState.subStyleId = treeId;
+      const t = runeTrees.find(x => x.id === treeId);
+      editState.subPerks = t ? [t.slots[1].runes[0].id, t.slots[2].runes[0].id] : [0, 0];
+      renderRuneEditor();
+    }
+
+    function selectSubPerk(rowIdx, perkId) {
+      const sTree = runeTrees.find(t => t.id === editState.subStyleId);
+      if (!sTree) return;
+      const rowPerkIds = sTree.slots[rowIdx + 1].runes.map(r => r.id);
+
+      const sameRowIdx = editState.subPerks.findIndex(id => rowPerkIds.includes(id));
+      if (sameRowIdx !== -1) {
+        editState.subPerks[sameRowIdx] = perkId;
+      } else {
+        editState.subPerks = [editState.subPerks[1] || 0, perkId];
+      }
+      renderRuneEditor();
+    }
+
+    function selectShard(rowIdx, shardId) {
+      editState.shards[rowIdx] = shardId;
+      renderRuneEditor();
+    }
+
+    function saveRunePage() {
+      if (editState.primaryPerks.includes(0) || editState.subPerks.includes(0)) {
+        return alert("Lütfen ana ağaçtan 4, ikincil ağaçtan 2 rün seç.");
+      }
+      const name = document.getElementById("runeNameInput").value.trim() || "Mobil Rün";
+      const allPerks = [...editState.primaryPerks, ...editState.subPerks, ...editState.shards];
+
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({
+          action: "save_rune",
+          page_id: editState.pageId,
+          is_editable: editState.isEditable,
+          name: name,
+          primaryStyleId: editState.primaryStyleId,
+          subStyleId: editState.subStyleId,
+          selectedPerkIds: allPerks
+        }));
+      }
+      toggleRuneEditor();
+    }
+
+    function champIcon(id) {
+      if (!id || id <= 0) return `${CDRAGON_BASE}-1.png`;
+      if (ddVersion && ddImgMap[id]) {
+        return `https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${ddImgMap[id]}?v=${ddVersion}`;
+      }
+      return `${CDRAGON_BASE}${id}.png`;
+    }
+
+    function fallbackIcon(id) {
+      return `${CDRAGON_BASE}${id > 0 ? id : -1}.png`;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function connect() {
+      unlockAudio();
+      const rawCode = document.getElementById("codeInput").value;
+      const code = rawCode.replace(/\D/g, "");
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("connectBtn");
+
+      if (code.length !== 6) {
+        errBox.style.color = "#ff7b7b";
+        errBox.innerText = "Lütfen 6 haneli oda kodunu eksiksiz gir.";
+        return;
+      }
+
+      if (ws) {
+        try { ws.close(); } catch (e) {}
+        ws = null;
+      }
+      if (connectTimer) clearTimeout(connectTimer);
+
+      isConnected = false;
+      btn.disabled = true;
+      errBox.style.color = "#0ac8b9";
+      errBox.innerText = "Sunucuya bağlanılıyor...";
+
+      try {
+        ws = new WebSocket(RELAY_WS + code);
+      } catch (e) {
+        btn.disabled = false;
+        errBox.style.color = "#ff7b7b";
+        errBox.innerText = "Bağlantı başlatılamadı: " + e.message;
+        return;
+      }
+
+      connectTimer = setTimeout(() => {
+        if (!isConnected) {
+          btn.disabled = false;
+          errBox.style.color = "#ff7b7b";
+          errBox.innerText = "Sunucu cevap vermedi. Bilgisayarda relay_server.py açık mı?";
+          try { ws.close(); } catch (e) {}
+        }
+      }, 5000);
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data.type === "connected") {
+          isConnected = true;
+          clearTimeout(connectTimer);
+          btn.disabled = false;
+          document.getElementById("loginBox").classList.add("hidden");
+          document.getElementById("appBox").classList.remove("hidden");
+          ws.send(JSON.stringify({ action: "get_champions" }));
+          ws.send(JSON.stringify({ action: "get_runes" }));
+          ws.send(JSON.stringify({ action: "get_queues" }));
+        } else if (data.type === "error") {
+          clearTimeout(connectTimer);
+          btn.disabled = false;
+          errBox.style.color = "#ff7b7b";
+          errBox.innerText = data.message;
+          showNotice(data.message, false);
+        } else if (data.type === "info") {
+          showNotice(data.message, true);
+        } else if (data.type === "pc_disconnected") {
+          alert("Bilgisayar bağlantısı koptu.");
+          location.reload();
+        } else if (data.type === "queues") {
+          renderQueues(data.list || []);
+        } else if (data.type === "friends") {
+          renderFriends(data.list || []);
+        } else if (data.type === "champions") {
+          champions = data.list || [];
+          champMap = {};
+          champions.forEach(c => { champMap[c.id] = c.name; });
+          renderChamps();
+        } else if (data.type === "runes") {
+          renderRunes(data.pages || []);
+          if (data.saved) showNotice("Rün sayfası kaydedildi ve uygulandı!", true);
+        } else if (data.type === "status") {
+          updateUI(data);
+        }
+      };
+
+      ws.onerror = () => {
+        clearTimeout(connectTimer);
+        btn.disabled = false;
+        errBox.style.color = "#ff7b7b";
+        errBox.innerText = "Sunucuya bağlanılamadı. Aynı Wi-Fi ağında olduğundan emin ol.";
+      };
+
+      ws.onclose = () => {
+        clearTimeout(connectTimer);
+        btn.disabled = false;
+        if (!isConnected && !errBox.innerText) {
+          errBox.style.color = "#ff7b7b";
+          errBox.innerText = "Bağlantı kapandı. Oda kodunun güncel olduğundan emin ol.";
+        }
+      };
+    }
+
+    function renderTeam(containerId, team) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = team.map(p => {
+        const name = p.championId > 0 ? (champMap[p.championId] || `#${p.championId}`) : "Seçiyor...";
+        const label = p.isMe ? `SEN (${name})` : name;
+        const cls = `player-slot ${p.isMe ? "me" : ""} ${!p.locked && p.championId > 0 ? "hovering" : ""}`;
+        return `
+          <div class="${cls}">
+            <img src="${champIcon(p.championId)}" onerror="this.onerror=null;this.src='${fallbackIcon(p.championId)}';" alt="" />
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${label}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateUI(data) {
+      document.getElementById("phase").innerText = data.phase;
+
+      if (typeof data.auto_accept === "boolean" && data.auto_accept !== autoAccept) {
+        autoAccept = data.auto_accept;
+        updateToggleUI();
+      }
+
+      const isHome = data.phase === "None" || data.phase === "EndOfGame" || data.phase === "PreEndOfGame";
+      const isLobby = data.phase === "Lobby";
+      const isQueue = data.phase === "Matchmaking";
+      const isReady = data.phase === "ReadyCheck";
+      const isChamp = data.phase === "ChampSelect";
+
+      document.getElementById("createLobbyBox").classList.toggle("hidden", !isHome);
+      document.getElementById("lobbyBox").classList.toggle("hidden", !isLobby);
+      document.getElementById("queueBox").classList.toggle("hidden", !isQueue);
+      document.getElementById("readyBox").classList.toggle("hidden", !isReady);
+      document.getElementById("champBox").classList.toggle("hidden", !isChamp);
+
+      if (isLobby && data.lobby) {
+        document.getElementById("lobbyMeta").innerText =
+          `Mod: ${data.lobby.mode} • Oyuncu: ${data.lobby.members_count}`;
+        document.getElementById("lobbyWarn").innerText = data.lobby.can_start
+          ? ""
+          : "Not: Lobi lideri değilsen veya eksik rol varsa sıra başlamayabilir.";
+
+        const roleBox = document.getElementById("roleSelector");
+        roleBox.classList.toggle("hidden", !data.lobby.show_roles);
+        if (data.lobby.show_roles) {
+          if (data.lobby.first_role && data.lobby.first_role !== "UNSELECTED") {
+            document.getElementById("firstRole").value = data.lobby.first_role;
+          }
+          if (data.lobby.second_role && data.lobby.second_role !== "UNSELECTED") {
+            document.getElementById("secondRole").value = data.lobby.second_role;
+          }
+        }
+      }
+
+      if (isQueue && data.queue) {
+        document.getElementById("appError").innerText = "";
+        document.getElementById("queueTimer").innerText = formatTime(data.queue.time_in_queue);
+        document.getElementById("queueEst").innerText =
+          data.queue.estimated_time > 0
+            ? `Tahmini süre: ${formatTime(data.queue.estimated_time)}`
+            : "";
+      }
+
+      if (isChamp && data.champ_select) {
+        const cs = data.champ_select;
+        csIsInfinite = !!cs.is_infinite;
+
+        if (lastPhase !== "ChampSelect" && ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ action: "get_runes" }));
+        }
+
+        if (cs.my_spells) {
+          currentSpells = cs.my_spells;
+          updateSpellIcons();
+        }
+
+        if (cs.phase_name !== lastCsPhase || cs.time_left !== lastServerTime) {
+          csTimeLeft = cs.time_left;
+          lastServerTime = cs.time_left;
+          lastCsPhase = cs.phase_name;
+          document.getElementById("csTimer").innerText = csIsInfinite ? "∞" : `${csTimeLeft} sn`;
+        }
+
+        renderTeam("myTeamList", cs.my_team || []);
+        renderTeam("theirTeamList", cs.their_team || []);
+        renderSkins(cs.skins || [], cs.my_skin_id || 0);
+        renderChat(cs.chat || []);
+
+        const allBans = [...(cs.bans?.my_team || []), ...(cs.bans?.their_team || [])];
+        document.getElementById("bansBar").innerHTML = allBans.length
+          ? `<span style="font-size:11px; color:var(--muted); width:100%;">BANLANANLAR</span>` +
+            allBans.map(id => `<img class="ban-icon" src="${champIcon(id)}" onerror="this.onerror=null;this.src='${fallbackIcon(id)}';" title="${champMap[id] || ''}" />`).join("")
+          : "";
+
+        const isAram = !!cs.bench_enabled;
+        document.getElementById("aramBox").classList.toggle("hidden", !isAram);
+        document.getElementById("normalPickArea").classList.toggle("hidden", isAram);
+
+        if (isAram) {
+          const bench = cs.bench_champions || [];
+          document.getElementById("benchList").innerHTML = bench.length
+            ? bench.map(id => `
+                <div class="bench-item" onclick="benchSwap(${id})">
+                  <img src="${champIcon(id)}" onerror="this.onerror=null;this.src='${fallbackIcon(id)}';" alt="" />
+                  <span>${champMap[id] || '#' + id}</span>
+                </div>
+              `).join("")
+            : `<span class="subtext" style="margin:4px 0;">Yedek kulübesi boş</span>`;
+
+          const rrBtn = document.getElementById("rerollBtn");
+          rrBtn.disabled = !cs.allow_rerolling || cs.rerolls_remaining <= 0;
+          rrBtn.innerText = `🎲 ZAR AT (${cs.rerolls_remaining} hak)`;
+        }
+      }
+
+      if (isReady && lastPhase !== "ReadyCheck") {
+        playAlertSound("match");
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      }
+
+      const turnId = data.my_turn ? data.my_turn.action_id : null;
+      if (turnId && turnId !== lastTurnId) {
+        playAlertSound("turn");
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      }
+      lastTurnId = turnId;
+      lastPhase = data.phase;
+
+      document.getElementById("turnInfo").innerText = data.my_turn
+        ? `Sıra sende: ${data.my_turn.type.toUpperCase()}`
+        : "";
+    }
+
+    function renderChamps() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const hasDd = Object.keys(ddImgMap).length > 0;
+      const list = document.getElementById("champList");
+
+      list.innerHTML = champions
+        .filter(c => {
+          if (hasDd ? !ddImgMap[c.id] : c.id >= 2000) return false;
+          return c.name.toLowerCase().includes(q);
+        })
+        .map(c => `
+          <div class="champ-card ${c.id === selectedId ? 'selected' : ''}" onclick="selectChamp(${c.id})">
+            <img src="${champIcon(c.id)}" onerror="this.onerror=null;this.src='${fallbackIcon(c.id)}';" loading="lazy" alt="${c.name}" />
+            <span>${c.name}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function selectChamp(id) {
+      selectedId = id;
+      renderChamps();
+    }
+
+    function sendAction(action) {
+      document.getElementById("appError").innerText = "";
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ action }));
+    }
+
+    function sendChamp(lockIn) {
+      if (!selectedId) return alert("Önce bir şampiyon seç.");
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({
+          action: "champ_action",
+          champion_id: selectedId,
+          lock_in: lockIn
+        }));
+      }
+    }
+  </script>
+</body>
+</html>
